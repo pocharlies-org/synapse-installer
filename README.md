@@ -26,9 +26,9 @@ persona, ninguna identidad y ninguna configuración: eso es de cada instalación
 
 **El namespace.** Los objetos no llevan ninguno: en Flux, `spec.targetNamespace`.
 
-**Las imágenes.** La de Synapse y la del broker no son públicas. La de Synapse es `synapse-core`: solo el núcleo
-(gateway, motor, dispatcher, migrador y el plugin de la compañía), sin el código ni los flujos de ninguna otra
-instalación. El árbol las nombra con un registro de relleno, `registro.invalid/…`, que no resuelve; `imagenes.txt`
+**Las imágenes.** Las de Synapse y la del broker no son públicas. Las de Synapse son dos: `synapse-core`, solo el
+núcleo (gateway, motor, dispatcher y migrador), y `synapse-plugin-supervisor`, el plugin de la compañía (su adapter y
+sus flujos), sin el código ni los flujos de ninguna otra instalación. El árbol las nombra con un registro de relleno, `registro.invalid/…`, que no resuelve; `imagenes.txt`
 lista cada una con su digest. Quien instala las copia a su
 registro y las apunta ahí conservando el digest (en Flux, `spec.images` con `name` y `newName`). El broker tiene que
 ser el de `imagenes.txt` o uno equivalente con el plugin de mensajes retardados: el RabbitMQ oficial no lo trae.
@@ -83,6 +83,7 @@ spec:
   prune: true
   images:
     - {name: registro.invalid/synapse-core, newName: <tu registro>/synapse-core}
+    - {name: registro.invalid/synapse-plugin-supervisor, newName: <tu registro>/synapse-plugin-supervisor}
   postBuild:
     substitute:
       synapse_supervisor_url: http://company:19911
@@ -103,6 +104,7 @@ resources:
   - https://github.com/pocharlies-org/synapse-installer//esqueleto?ref=<tag>
 images:
   - {name: registro.invalid/synapse-core, newName: <tu registro>/synapse-core}
+  - {name: registro.invalid/synapse-plugin-supervisor, newName: <tu registro>/synapse-plugin-supervisor}
 configMapGenerator:
   - name: synapse-config
     behavior: merge          # tus ficheros sustituyen enteros a los del árbol

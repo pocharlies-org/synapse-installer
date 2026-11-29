@@ -129,7 +129,7 @@ spec:
           value: adapter-supervisor
         - name: HOME
           value: /tmp
-        image: registro.invalid/synapse-core@sha256:1a893094e1b8380d57664cb46f7b28535ebd1fd119af82fd09161e6db3b26e22
+        image: registro.invalid/synapse-plugin-supervisor@sha256:1745b6f192705a6f78ce57a6714c904d7b68fcd2901d77094f4c0fd5ef314747
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -406,7 +406,7 @@ spec:
         - -c
         - mkdir -p /flujos/supervisor && cp -r /app/workflows/company/supervisor/.
           /flujos/supervisor/
-        image: registro.invalid/synapse-core@sha256:1a893094e1b8380d57664cb46f7b28535ebd1fd119af82fd09161e6db3b26e22
+        image: registro.invalid/synapse-plugin-supervisor@sha256:1745b6f192705a6f78ce57a6714c904d7b68fcd2901d77094f4c0fd5ef314747
         name: flujos-supervisor
         securityContext:
           allowPrivilegeEscalation: false
