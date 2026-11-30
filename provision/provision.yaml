@@ -81,9 +81,9 @@ data:
     \ un usuario por servicio y el del supervisor, por la API de gestión.\n\nCorre\
     \ en la imagen de Synapse, sin dependencias. Todo son PUT, así que se puede repetir.\
     \ No declara exchanges ni colas:\nlos declaran los servicios al arrancar.\n\"\"\
-    \"\n\nimport base64\nimport json\nimport os\nimport urllib.request\nfrom pathlib\
-    \ import Path\nfrom urllib.parse import quote\n\nAPI = os.environ[\"SYNAPSE_RABBITMQ_API\"\
-    ].rstrip(\"/\")\nADMIN = f\"{os.environ['RABBITMQ_ADMIN_USER']}:{Path('/etc/synapse/provision/rabbitmq_admin.password').read_text().strip()}\"\
+    \"\n\nimport base64\nimport json\nimport os\nimport time\nimport urllib.error\n\
+    import urllib.request\nfrom pathlib import Path\nfrom urllib.parse import quote\n\
+    \nAPI = os.environ[\"SYNAPSE_RABBITMQ_API\"].rstrip(\"/\")\nADMIN = f\"{os.environ['RABBITMQ_ADMIN_USER']}:{Path('/etc/synapse/provision/rabbitmq_admin.password').read_text().strip()}\"\
     \nCRED = Path(\"/etc/synapse/credentials\")\nVHOST = quote(\"/synapse\", safe=\"\
     \")\n# La etiqueta `management` deja usar la API de gestión: el motor lee por\
     \ ella los bindings\n# (synapse_shared/topology_watch.py) y el supervisor de la\
@@ -94,13 +94,18 @@ data:
     \ dict) -> None:\n    cabeceras = {\"content-type\": \"application/json\", \"\
     authorization\": \"Basic \" + base64.b64encode(ADMIN.encode()).decode()}\n   \
     \ peticion = urllib.request.Request(f\"{API}/api/{ruta}\", data=json.dumps(cuerpo).encode(),\
-    \ method=\"PUT\", headers=cabeceras)\n    with urllib.request.urlopen(peticion,\
-    \ timeout=30):\n        pass\n\n\nput(f\"vhosts/{VHOST}\", {})\nfor usuario, etiquetas\
-    \ in USUARIOS.items():\n    put(f\"users/{usuario}\", {\"password\": (CRED / f\"\
-    {usuario}.rmq.password\").read_text().strip(), \"tags\": etiquetas})\n    put(f\"\
-    permissions/{VHOST}/{usuario}\", {\"configure\": \".*\", \"write\": \".*\", \"\
-    read\": \".*\"})\nprint(f\"provisión de RabbitMQ hecha: vhost /synapse y {len(USUARIOS)}\
-    \ usuarios\")\n"
+    \ method=\"PUT\", headers=cabeceras)\n    # Un pod recién creado tarda unos segundos\
+    \ en alcanzar el broker (SKIRM-766): se reintenta eso, nunca un 4xx/5xx.\n   \
+    \ for intento in range(24):\n        try:\n            with urllib.request.urlopen(peticion,\
+    \ timeout=30):\n                return\n        except urllib.error.HTTPError:\n\
+    \            raise\n        except urllib.error.URLError as e:\n            if\
+    \ intento == 23:\n                raise\n            print(f\"broker aún no alcanzable\
+    \ ({e.reason}); reintento en 5 s\", flush=True)\n            time.sleep(5)\n\n\
+    \nput(f\"vhosts/{VHOST}\", {})\nfor usuario, etiquetas in USUARIOS.items():\n\
+    \    put(f\"users/{usuario}\", {\"password\": (CRED / f\"{usuario}.rmq.password\"\
+    ).read_text().strip(), \"tags\": etiquetas})\n    put(f\"permissions/{VHOST}/{usuario}\"\
+    , {\"configure\": \".*\", \"write\": \".*\", \"read\": \".*\"})\nprint(f\"provisión\
+    \ de RabbitMQ hecha: vhost /synapse y {len(USUARIOS)} usuarios\")\n"
   roles.sql: "-- Los roles que en casa declara CloudNativePG (k8s-infra-pocharlies,\
     \ `spec.managed.roles` del clúster de Postgres), con\n-- sus atributos y pertenencias:\
     \ el SQL canónico los da por creados. Y dos de la era Docker que la cadena histórica\n\
@@ -121,7 +126,7 @@ kind: ConfigMap
 metadata:
   labels:
     app.kubernetes.io/part-of: synapse
-  name: synapse-provision-scripts-t9mfd26kd2
+  name: synapse-provision-scripts-d78h48926c
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 ---
@@ -229,7 +234,7 @@ spec:
           type: RuntimeDefault
       volumes:
       - configMap:
-          name: synapse-provision-scripts-t9mfd26kd2
+          name: synapse-provision-scripts-d78h48926c
         name: scripts
       - emptyDir: {}
         name: work
