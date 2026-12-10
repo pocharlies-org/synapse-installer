@@ -218,7 +218,7 @@ spec:
           value: engine
         - name: HOME
           value: /tmp
-        image: registro.invalid/synapse-core@sha256:2727302257d56f3bcac5fffaf6951b567dff7697708c1c109d5c4bedddbd2a1b
+        image: registro.invalid/synapse-core@sha256:e8fbc3d615275d1f146958dbcc0e076703fc81878e3e52905c8c1ccccaf13a10
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
