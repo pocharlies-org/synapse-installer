@@ -215,7 +215,7 @@ spec:
           value: engine
         - name: HOME
           value: /tmp
-        image: registro.invalid/synapse-core@sha256:e8fbc3d615275d1f146958dbcc0e076703fc81878e3e52905c8c1ccccaf13a10
+        image: registro.invalid/synapse-core@sha256:e6b187521a54976d31a7d0596e27d070dbe5246e53b559fc1fd245da353ec2d2
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -330,7 +330,7 @@ spec:
           value: gateway
         - name: HOME
           value: /tmp
-        image: registro.invalid/synapse-core@sha256:1a893094e1b8380d57664cb46f7b28535ebd1fd119af82fd09161e6db3b26e22
+        image: registro.invalid/synapse-core@sha256:e6b187521a54976d31a7d0596e27d070dbe5246e53b559fc1fd245da353ec2d2
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
