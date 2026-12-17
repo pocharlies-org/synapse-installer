@@ -30,10 +30,7 @@ data:
     \  telegram:\n    hmac_credential: telegram.webhook.secret\n    hmac_header: X-Telegram-Bot-Api-Secret-Token\n\
     \    hmac_encoding: base64\n  github_actions:\n    hmac_credential: github-actions.webhook.token\n\
     \    hmac_header: X-Synapse-GitHub-Token\n    hmac_encoding: base64\neventos:\n\
-    \  producers:\n    paseo:\n      hmac_credential: eventos.paseo.webhook.secret\n\
-    \      routing_keys:\n      - eventos.paseo.stop\n      - eventos.paseo.trozo\n\
-    \      - eventos.paseo.turno\n      - eventos.paseo.pregunta\n      - eventos.paseo.permiso\n\
-    \      - eventos.paseo.estado\n    correo:\n      hmac_credential: eventos.correo.webhook.secret\n\
+    \  producers:\n    correo:\n      hmac_credential: eventos.correo.webhook.secret\n\
     \      routing_keys:\n      - eventos.hermes.wake\n    whatsapp-voice:\n     \
     \ hmac_credential: whatsapp.webhook.secret\n      routing_keys:\n      - eventos.whatsapp.voice.pending\n\
     \    keep:\n      hmac_credential: eventos.keep.webhook.secret\n      routing_keys:\n\
